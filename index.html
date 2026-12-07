@@ -68,6 +68,10 @@ footer { color:#738292; font-size:12px; margin-top:20px; line-height:1.5; }
   min-width:0 !important;
 }
 
+
+.suffix-card { cursor:pointer; transition:transform .12s ease,border-color .12s ease,background .12s ease; }
+.suffix-card:hover { border-color:#53687b; background:#121d27; transform:translateY(-1px); }
+.suffix-card:active { transform:translateY(0); }
 </style>
 </head>
 <body>
@@ -229,11 +233,27 @@ function render() {
   }
 
   results.innerHTML = matches.map(s => `
-    <div class="card">
+    <div class="card suffix-card" data-suffix="${s.name}" title="Click to copy ${s.name}">
       <div class="name">${s.name}</div>
       <div class="tags">${s.stats.map(x => `<span class="tag">${x}</span>`).join('')}</div>
     </div>
   `).join('');
+
+  document.querySelectorAll('.suffix-card').forEach(card => {
+    card.addEventListener('click', async () => {
+      const suffix = card.dataset.suffix;
+      try {
+        await navigator.clipboard.writeText(suffix);
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = suffix; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      const name = card.querySelector('.name');
+      const original = name.textContent; name.textContent = '✓ Copied: ' + suffix;
+      setTimeout(() => name.textContent = original, 900);
+    });
+  });
 }
 
 checks.forEach(c => c.addEventListener('change', render));
