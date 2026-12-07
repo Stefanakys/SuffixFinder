@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WoW Classic / Forever Suffix Finder</title>
+<style>
+:root {
+  --bg:#0b0f14; --panel:#111821; --panel2:#0e151d; --line:#263341;
+  --text:#e9eef5; --muted:#91a0b2; --accent:#f0b429; --good:#61d095;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:radial-gradient(circle at top,#17202b 0,#0b0f14 45%); color:var(--text); font-family:Inter,Segoe UI,Arial,sans-serif; }
+.wrap { max-width:1200px; margin:auto; padding:28px 20px 50px; }
+header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:22px; }
+h1 { margin:0 0 7px; font-size:30px; }
+.sub { color:var(--muted); line-height:1.5; max-width:800px; }
+.badge { border:1px solid #55451e; background:#201b0d; color:#ffd76b; padding:8px 11px; border-radius:999px; white-space:nowrap; font-size:13px; }
+.layout { display:grid; grid-template-columns:380px 1fr; gap:18px; }
+.panel { background:rgba(17,24,33,.94); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 10px 35px rgba(0,0,0,.2); }
+.groups { display:grid; gap:14px; }
+.group { border-top:1px solid var(--line); padding-top:13px; }
+.group:first-child { border-top:0; padding-top:0; }
+h3 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:#aab8c7; margin:0 0 9px; }
+.check { display:flex; align-items:center; gap:9px; padding:6px 0; cursor:pointer; font-size:14px; }
+input[type=checkbox] { width:17px; height:17px; accent-color:var(--accent); cursor:pointer; }
+.toolbar { display:flex; gap:9px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+button { border:1px solid var(--line); background:#18222d; color:var(--text); padding:8px 11px; border-radius:8px; cursor:pointer; }
+button:hover { border-color:#46586a; }
+.count { margin-left:auto; color:var(--muted); font-size:13px; }
+.search { width:100%; margin-top:5px; background:#0c1218; border:1px solid var(--line); color:var(--text); padding:10px 11px; border-radius:8px; outline:none; }
+.results { display:grid; gap:10px; }
+.card { background:var(--panel2); border:1px solid var(--line); border-radius:11px; padding:13px 14px; }
+.name { font-weight:700; color:#f6c957; font-size:16px; margin-bottom:7px; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; }
+.tag { color:#c9d4df; background:#18232e; border:1px solid #293845; padding:4px 7px; border-radius:999px; font-size:12px; }
+.empty { padding:30px 12px; text-align:center; color:var(--muted); border:1px dashed var(--line); border-radius:11px; }
+.tip { margin-top:14px; padding:11px 12px; border-radius:9px; background:#101a14; border:1px solid #254332; color:#b9d8c3; font-size:13px; line-height:1.45; }
+footer { color:#738292; font-size:12px; margin-top:20px; line-height:1.5; }
+@media(max-width:850px) { .layout{grid-template-columns:1fr} header{flex-direction:column} .count{margin-left:0} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>WoW Classic / Forever Suffix Finder</h1>
+    <div class="sub">Tick the stats you require. A suffix remains only when it contains <b>all</b> selected stats. Example: <b>Agility + Stamina</b> gives Monkey, Bandit and Beast; adding <b>Attack Power</b> leaves only Bandit.</div>
+  </div>
+  <div class="badge">49 current Forever suffixes</div>
+</header>
+
+<div class="layout">
+  <div class="panel">
+    <div class="toolbar">
+      <button id="clear">Clear all</button>
+      <span class="count" id="selectedCount">0 selected</span>
+    </div>
+    <div class="groups"><section class="group"><h3>Primary Stats</h3>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Strength" id="s_strength">
+            <span>Strength</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Agility" id="s_agility">
+            <span>Agility</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Stamina" id="s_stamina">
+            <span>Stamina</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Intellect" id="s_intellect">
+            <span>Intellect</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Spirit" id="s_spirit">
+            <span>Spirit</span>
+          </label></section>
+<section class="group"><h3>Combat / Utility</h3>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Attack Power" id="s_attack_power">
+            <span>Attack Power</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Defense" id="s_defense">
+            <span>Defense</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Dodge" id="s_dodge">
+            <span>Dodge</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Mana Regen (MP5)" id="s_mana_regen__mp5_">
+            <span>Mana Regen (MP5)</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Health Regen (HP5)" id="s_health_regen__hp5_">
+            <span>Health Regen (HP5)</span>
+          </label></section>
+<section class="group"><h3>Spell Stats</h3>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Spell Damage / Healing" id="s_spell_damage___healing">
+            <span>Spell Damage / Healing</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Healing" id="s_healing">
+            <span>Healing</span>
+          </label></section>
+<section class="group"><h3>School Damage</h3>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Arcane Damage" id="s_arcane_damage">
+            <span>Arcane Damage</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Fire Damage" id="s_fire_damage">
+            <span>Fire Damage</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Frost Damage" id="s_frost_damage">
+            <span>Frost Damage</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Nature Damage" id="s_nature_damage">
+            <span>Nature Damage</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Shadow Damage" id="s_shadow_damage">
+            <span>Shadow Damage</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Holy Damage" id="s_holy_damage">
+            <span>Holy Damage</span>
+          </label></section>
+<section class="group"><h3>Resistances</h3>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Arcane Resistance" id="s_arcane_resistance">
+            <span>Arcane Resistance</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Fire Resistance" id="s_fire_resistance">
+            <span>Fire Resistance</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Frost Resistance" id="s_frost_resistance">
+            <span>Frost Resistance</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Nature Resistance" id="s_nature_resistance">
+            <span>Nature Resistance</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" class="stat" value="Shadow Resistance" id="s_shadow_resistance">
+            <span>Shadow Resistance</span>
+          </label></section></div>
+    <input class="search" id="search" type="search" placeholder="Search suffix name…">
+    <div class="tip"><b>Important:</b> “Spell Damage / Healing” represents the old Classic-style generic magical damage/healing stat. School Wrath suffixes are separate (Fire, Frost, Shadow, etc.). “Eluding” includes Agility + Dodge.</div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <strong>Matching suffixes</strong>
+      <span class="count" id="resultCount"></span>
+    </div>
+    <div class="results" id="results"></div>
+  </div>
+</div>
+
+<footer>
+  Data target: current WoW: Forever random suffix set, excluding Wrath/Cataclysm and later-expansion suffixes.
+  The current Forever suffix database reports 49 random suffixes. Stats are represented as the stat properties used by the current Forever item data.
+</footer>
+</div>
+
+<script>
+const suffixes = [{"name": "of Defense", "stats": ["Defense"]}, {"name": "of the Champion", "stats": ["Strength", "Stamina", "Defense"]}, {"name": "of the Knight", "stats": ["Strength", "Stamina", "Spell Damage / Healing"]}, {"name": "of the Defender", "stats": ["Stamina", "Defense", "Spell Damage / Healing"]}, {"name": "of Magic", "stats": ["Intellect", "Spell Damage / Healing"]}, {"name": "of the Sorcerer", "stats": ["Stamina", "Intellect", "Spell Damage / Healing"]}, {"name": "of the Channeler", "stats": ["Stamina", "Spirit", "Spell Damage / Healing"]}, {"name": "of the Elder", "stats": ["Intellect", "Spirit", "Spell Damage / Healing"]}, {"name": "of Holy Wrath", "stats": ["Holy Damage"]}, {"name": "of Arcane Wrath", "stats": ["Arcane Damage"]}, {"name": "of Nature's Wrath", "stats": ["Nature Damage"]}, {"name": "of Fiery Wrath", "stats": ["Fire Damage"]}, {"name": "of Frozen Wrath", "stats": ["Frost Damage"]}, {"name": "of Shadow Wrath", "stats": ["Shadow Damage"]}, {"name": "of Healing", "stats": ["Healing", "Spell Damage / Healing"]}, {"name": "of the Hierophant", "stats": ["Stamina", "Spirit", "Healing", "Spell Damage / Healing"]}, {"name": "of the Physician", "stats": ["Stamina", "Intellect", "Healing", "Spell Damage / Healing"]}, {"name": "of the Prophet", "stats": ["Intellect", "Spirit", "Healing", "Spell Damage / Healing"]}, {"name": "of Concentration", "stats": ["Mana Regen (MP5)"]}, {"name": "of Power", "stats": ["Attack Power"]}, {"name": "of the Beast", "stats": ["Stamina", "Agility", "Strength"]}, {"name": "of the Bandit", "stats": ["Attack Power", "Stamina", "Agility"]}, {"name": "of the Eagle", "stats": ["Intellect", "Stamina"]}, {"name": "of the Whale", "stats": ["Spirit", "Stamina"]}, {"name": "of the Owl", "stats": ["Intellect", "Spirit"]}, {"name": "of the Bear", "stats": ["Stamina", "Strength"]}, {"name": "of the Boar", "stats": ["Spirit", "Strength"]}, {"name": "of the Monkey", "stats": ["Agility", "Stamina"]}, {"name": "of the Tiger", "stats": ["Agility", "Strength"]}, {"name": "of the Wolf", "stats": ["Agility", "Spirit"]}, {"name": "of the Gorilla", "stats": ["Intellect", "Strength"]}, {"name": "of the Falcon", "stats": ["Agility", "Intellect"]}, {"name": "of Stamina", "stats": ["Stamina"]}, {"name": "of Intellect", "stats": ["Intellect"]}, {"name": "of Spirit", "stats": ["Spirit"]}, {"name": "of Agility", "stats": ["Agility"]}, {"name": "of Strength", "stats": ["Strength"]}, {"name": "of Regeneration", "stats": ["Health Regen (HP5)"]}, {"name": "of Eluding", "stats": ["Agility", "Dodge"]}, {"name": "of Fire Protection", "stats": ["Fire Resistance", "Stamina"]}, {"name": "of Frost Protection", "stats": ["Frost Resistance", "Stamina"]}, {"name": "of Nature Protection", "stats": ["Nature Resistance", "Stamina"]}, {"name": "of Shadow Protection", "stats": ["Shadow Resistance", "Stamina"]}, {"name": "of Arcane Protection", "stats": ["Arcane Resistance", "Stamina"]}, {"name": "of Arcane Resistance", "stats": ["Arcane Resistance"]}, {"name": "of Fire Resistance", "stats": ["Fire Resistance"]}, {"name": "of Frost Resistance", "stats": ["Frost Resistance"]}, {"name": "of Nature Resistance", "stats": ["Nature Resistance"]}, {"name": "of Shadow Resistance", "stats": ["Shadow Resistance"]}];
+
+const checks = [...document.querySelectorAll('.stat')];
+const results = document.getElementById('results');
+const resultCount = document.getElementById('resultCount');
+const selectedCount = document.getElementById('selectedCount');
+const search = document.getElementById('search');
+
+function render() {
+  const selected = checks.filter(c => c.checked).map(c => c.value);
+  const q = search.value.trim().toLowerCase();
+  selectedCount.textContent = `${selected.length} selected`;
+
+  const matches = suffixes.filter(s =>
+    selected.every(x => s.stats.includes(x)) &&
+    (!q || s.name.toLowerCase().includes(q))
+  );
+
+  resultCount.textContent = `${matches.length} match${matches.length === 1 ? '' : 'es'}`;
+
+  if (!matches.length) {
+    results.innerHTML = '<div class="empty">No suffix matches all selected stats.</div>';
+    return;
+  }
+
+  results.innerHTML = matches.map(s => `
+    <div class="card">
+      <div class="name">${s.name}</div>
+      <div class="tags">${s.stats.map(x => `<span class="tag">${x}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+checks.forEach(c => c.addEventListener('change', render));
+search.addEventListener('input', render);
+document.getElementById('clear').addEventListener('click', () => {
+  checks.forEach(c => c.checked = false);
+  search.value = '';
+  render();
+});
+render();
+</script>
+</body>
+</html>
