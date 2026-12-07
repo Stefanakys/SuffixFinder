@@ -38,6 +38,36 @@ button:hover { border-color:#46586a; }
 .tip { margin-top:14px; padding:11px 12px; border-radius:9px; background:#101a14; border:1px solid #254332; color:#b9d8c3; font-size:13px; line-height:1.45; }
 footer { color:#738292; font-size:12px; margin-top:20px; line-height:1.5; }
 @media(max-width:850px) { .layout{grid-template-columns:1fr} header{flex-direction:column} .count{margin-left:0} }
+
+/* FINAL LAYOUT OVERRIDES */
+.search {
+  display:block !important;
+  width:100% !important;
+  margin:0 0 12px 0 !important;
+}
+.groups {
+  display:grid !important;
+  grid-template-columns:1fr !important;
+  gap:10px !important;
+}
+.group {
+  display:grid !important;
+  grid-template-columns:1fr 1fr !important;
+  column-gap:18px !important;
+  row-gap:0 !important;
+  border-top:1px solid var(--line) !important;
+  padding-top:10px !important;
+}
+.group:first-child { padding-top:8px !important; border-top:0 !important; }
+.group h3 {
+  grid-column:1 / -1 !important;
+  margin:0 0 5px 0 !important;
+}
+.check {
+  padding:3px 0 !important;
+  min-width:0 !important;
+}
+
 </style>
 </head>
 <body>
@@ -154,7 +184,7 @@ footer { color:#738292; font-size:12px; margin-top:20px; line-height:1.5; }
             <span>Shadow Resistance</span>
           </label></section></div>
     <input class="search" id="search" type="search" placeholder="Search suffix name…">
-    <div class="tip"><b>Important:</b> “Spell Damage / Healing” represents the old Classic-style generic magical damage/healing stat. School Wrath suffixes are separate (Fire, Frost, Shadow, etc.). “Eluding” includes Agility + Dodge.</div>
+   
   </div>
 
   <div class="panel">
